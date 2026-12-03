@@ -1,0 +1,129 @@
+<div hlmTableContainer class="table-scroll">
+  <table hlmTable class="data-table" aria-label="جدول المعاملات">
+    <thead hlmTHead>
+      @for (group of table.getHeaderGroups(); track group.id) {
+        <tr hlmTr>
+          @for (header of group.headers; track header.id) {
+            <th
+              hlmTh
+              [attr.aria-sort]="
+                sort() === header.column.id
+                  ? direction() === 'asc'
+                    ? 'ascending'
+                    : 'descending'
+                  : null
+              "
+            >
+              @switch (header.column.id) {
+                @case ('selection') {
+                  <hlm-checkbox
+                    aria-label="تحديد معاملات الصفحة الحالية"
+                    [checked]="allSelected()"
+                    [indeterminate]="someSelected()"
+                    [disabled]="busy()"
+                    (checkedChange)="selectPage.emit()"
+                  />
+                }
+                @case ('actions') {
+                  <span class="sr-only">الإجراءات</span>
+                }
+                @default {
+                  @if (compact()) {
+                    {{ headings[header.column.id] }}
+                  } @else {
+                    <button
+                      type="button"
+                      class="sort-button"
+                      (click)="changeSort(header.column.id)"
+                    >
+                      {{ headings[header.column.id] }}
+                      @if (sort() === header.column.id) {
+                        <app-icon name="down" [class.flip-vertical]="direction() === 'asc'" />
+                      }
+                    </button>
+                  }
+                }
+              }
+            </th>
+          }
+        </tr>
+      }
+    </thead>
+    <tbody hlmTBody>
+      @for (row of table.getRowModel().rows; track row.id) {
+        <tr hlmTr [class.row-selected]="selected().includes(row.original.id)">
+          @for (cell of row.getVisibleCells(); track cell.id) {
+            <td hlmTd>
+              @switch (cell.column.id) {
+                @case ('selection') {
+                  <hlm-checkbox
+                    [aria-label]="'تحديد ' + row.original.reference"
+                    [checked]="selected().includes(row.original.id)"
+                    [disabled]="busy()"
+                    (checkedChange)="toggle.emit(row.original.id)"
+                  />
+                }
+                @case ('reference') {
+                  <button type="button" class="record-title" (click)="details.emit(row.original)">
+                    {{ row.original.title }}</button><span class="table-meta mono"
+                    >{{ row.original.reference }}
+                    @if (row.original.confidential) {
+                      <app-icon name="lock" />
+                    }
+                  </span>
+                }
+                @case ('agency') {
+                  <span class="agency-cell">{{ row.original.agency }}</span>
+                }
+                @case ('applicant') {
+                  {{ row.original.applicant }}
+                }
+                @case ('priority') {
+                  <span class="priority-text" [attr.data-priority]="row.original.priority">{{
+                    priorities[row.original.priority]
+                  }}</span>
+                }
+                @case ('dueDate') {
+                  <span class="date-cell">{{ row.original.dueDate | date: 'MM/dd/yyyy' }}</span>
+                }
+                @case ('status') {
+                  <app-status [value]="row.original.status" />
+                }
+                @case ('actions') {
+                  <button
+                    hlmBtn
+                    variant="ghost"
+                    [hlmDropdownMenuTrigger]="rowMenu"
+                    [disabled]="busy()"
+                    [attr.aria-label]="'إجراءات ' + row.original.reference"
+                  >
+                    <app-icon name="down" /></button
+                  ><ng-template #rowMenu
+                    ><div hlmDropdownMenu>
+                      <button hlmDropdownMenuItem (click)="details.emit(row.original)">
+                        عرض التفاصيل</button
+                      ><a
+                        hlmDropdownMenuItem
+                        [routerLink]="['/transactions', row.original.id, 'edit']"
+                        >تعديل المعاملة</a
+                      >
+                      @if (canDelete()) {
+                        <button
+                          hlmDropdownMenuItem
+                          class="text-danger"
+                          (click)="remove.emit(row.original)"
+                        >
+                          حذف المعاملة
+                        </button>
+                      }
+                    </div></ng-template
+                  >
+                }
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
