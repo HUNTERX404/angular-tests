@@ -1,0 +1,143 @@
+<div class="docs-page">
+  <header class="docs-topbar">
+    <a class="brand compact-brand" routerLink="/dashboard"
+      ><span class="brand-symbol"><app-icon name="building" /></span><strong>ديوان.</strong></a
+    ><span class="library-pill">{{ library.name }}</span>
+    <nav>
+      <a matButton="text" routerLink="/guide" [queryParams]="{ section: 'signals' }"
+        >دليل Signal Forms</a
+      ><a matButton="outlined" routerLink="/dashboard">لوحة التحكم</a>
+    </nav>
+  </header>
+  <main id="main" class="lab-page">
+    <section class="page-heading">
+      <div>
+        <h1>شاهد النموذج يفكّر معك.</h1>
+        <p>غيّر أي حقل. راقب النموذج وحالة التحقق فورًا؛ دون FormGroup أو subscriptions.</p>
+      </div>
+      <span class="library-pill">Signal Forms · Angular 22</span>
+    </section>
+    <div class="lab-toolbar">
+      <button
+        matButton="outlined"
+        type="button"
+        [disabled]="labForm().submitting()"
+        (click)="fill()"
+      >
+        تعبئة برمجية</button
+      ><button
+        matButton="outlined"
+        type="button"
+        [disabled]="labForm().submitting()"
+        (click)="reset()"
+      >
+        إعادة النموذج</button
+      ><button
+        matButton="text"
+        type="button"
+        [disabled]="labForm().submitting()"
+        [attr.aria-pressed]="locked()"
+        (click)="locked.set(!locked())"
+      >
+        {{ locked() ? 'إلغاء تعطيل النموذج' : 'تعطيل كل الحقول' }}</button
+      ><button
+        matButton="text"
+        type="button"
+        [disabled]="labForm().submitting()"
+        [attr.aria-pressed]="fail()"
+        (click)="fail.set(!fail())"
+      >
+        {{ fail() ? 'فشل الخادم: مفعّل' : 'محاكاة خطأ خادم' }}
+      </button>
+    </div>
+    <div class="lab-grid">
+      <form class="panel form-section lab-form" [formRoot]="labForm">
+        <h2>نموذج تفاعلي حقيقي</h2>
+        <p>نفس المكونات والعقود المستخدمة في سجل المعاملات.</p>
+        <mat-form-field appearance="outline"
+          ><mat-label>الاسم الكامل</mat-label
+          ><input
+            matInput
+            id="labForm-name"
+            [formField]="labForm.name"
+            aria-describedby="labForm-name-errors"
+            autocomplete="name" /><mat-error
+            ><app-field-errors [field]="labForm.name" errorId="labForm-name-errors" /></mat-error
+        ></mat-form-field>
+        <mat-form-field appearance="outline"
+          ><mat-label>البريد الإلكتروني</mat-label
+          ><input
+            matInput
+            id="labForm-email"
+            [formField]="labForm.email"
+            aria-describedby="labForm-email-errors"
+            type="email"
+            autocomplete="email"
+            dir="ltr" /><mat-error
+            ><app-field-errors [field]="labForm.email" errorId="labForm-email-errors" /></mat-error
+        ></mat-form-field>
+        <div class="setting-row">
+          <span
+            >إشعارات بالبريد <small class="field-hint">تجعل البريد مطلوبًا عند التفعيل</small></span
+          ><mat-slide-toggle aria-label="إشعارات بالبريد" [formField]="labForm.notify" />
+        </div>
+        <div class="field">
+          <label for="lab-agency">الجهة المسؤولة *</label
+          ><app-agency
+            [formField]="labForm.agency"
+            controlId="lab-agency"
+            describedBy="lab-agency-errors"
+          /><app-field-errors [field]="labForm.agency" errorId="lab-agency-errors" />
+        </div>
+        <div class="field">
+          <label>حقل مخصص: الأولوية</label><app-priority [formField]="labForm.priority" />
+          <p class="field-hint">FormValueControl&lt;Priority&gt; مع value = model() وtouch.</p>
+        </div>
+        <div class="field">
+          <label>اختيار أقسام متعددة</label><app-departments [formField]="labForm.departments" />
+        </div>
+        <div class="field">
+          <mat-checkbox [formField]="labForm.accepted">أوافق على تجربة البيانات محليًا</mat-checkbox
+          ><app-field-errors [field]="labForm.accepted" />
+        </div>
+        <button matButton="filled" type="submit" [disabled]="labForm().submitting() || locked()">
+          @if (labForm().submitting()) {
+            <span class="spinner"></span>جارٍ الإرسال…
+          } @else {
+            اختبار الإرسال
+          }
+        </button>
+        @if (result()) {
+          <div class="success-message" role="status">{{ result() }}</div>
+        }
+      </form>
+      <aside class="lab-inspectors">
+        <section class="code-panel">
+          <header>
+            <h2>القيم الحالية</h2>
+            <span>model()</span>
+          </header>
+          <pre dir="ltr">{{ model() | json }}</pre>
+        </section>
+        <section class="code-panel">
+          <header>
+            <h2>حالة النموذج</h2>
+            <span>field state</span>
+          </header>
+          <pre dir="ltr">{{ state() | json }}</pre>
+        </section>
+        <div class="lab-explanation">
+          <h3>ماذا تجرّب؟</h3>
+          <ol>
+            <li>أرسل النموذج فارغًا لرؤية touched والأخطاء.</li>
+            <li>فعّل الإشعارات ليصبح البريد مطلوبًا شرطيًا.</li>
+            <li>استخدم «تعبئة برمجية» وراقب المزامنة بالاتجاهين.</li>
+            <li>أرسل مرتين بسرعة: submit يمنع التنفيذ المتزامن.</li>
+            <li>فعّل فشل الخادم، ثم غيّر البريد وأعد المحاولة.</li>
+            <li>عطّل النموذج: تتبع الحقول المخصصة حالة disabled.</li>
+          </ol>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>

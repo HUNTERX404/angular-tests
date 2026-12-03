@@ -1,0 +1,230 @@
+@if (missing) {
+  <div class="empty-state">
+    <app-icon name="file" />
+    <h1>المعاملة غير موجودة</h1>
+    <p>ربما حُذفت أو تغيّر رابطها.</p>
+    <a matButton="filled" routerLink="/transactions">العودة إلى السجل</a>
+  </div>
+} @else {
+  <section class="page-heading">
+    <div>
+      <a class="text-link back-link" routerLink="/transactions"
+        ><app-icon name="chevron" />سجل المعاملات</a
+      >
+      <h1>{{ id ? 'تعديل المعاملة' : 'معاملة جديدة' }}</h1>
+      <p>
+        {{
+          id
+            ? 'حدّث البيانات مع الحفاظ على رقم المعاملة ومسارها.'
+            : 'ابدأ بطلب واضح، ثم حدّد الجهة والأقسام المسؤولة.'
+        }}
+      </p>
+    </div>
+    <span class="draft-label"
+      ><app-icon name="file" />{{ id ? 'معاملة محفوظة' : 'قيد الإنشاء' }}</span
+    >
+  </section>
+  <form novalidate (submit)="onSubmit($event)" class="editor-layout">
+    <div class="editor-main">
+      @if (error()) {
+        <div class="inline-error" role="alert">
+          <app-icon name="alert" /><span>{{ error() }}</span>
+        </div>
+      }
+      @if (attempted() && recordForm().invalid()) {
+        <div class="validation-summary" role="alert">
+          <strong>راجع الحقول التالية قبل الحفظ</strong>
+          <ul>
+            @for (message of summary(); track $index) {
+              <li>{{ message }}</li>
+            }
+          </ul>
+        </div>
+      }
+      <section class="panel form-section">
+        <h2>بيانات المعاملة</h2>
+        <p>المعلومات الأساسية للتعريف بالطلب والتواصل مع مقدّمه.</p>
+        <fieldset [disabled]="recordForm().submitting()" class="form-grid">
+          <legend class="sr-only">المعلومات الأساسية</legend>
+          <div>
+            <mat-form-field appearance="outline"
+              ><mat-label>الرقم المرجعي</mat-label
+              ><input
+                matInput
+                id="recordForm-reference"
+                [formField]="recordForm.reference"
+                aria-describedby="recordForm-reference-errors"
+                dir="ltr"
+                autocomplete="off" /><mat-error
+                ><app-field-errors
+                  [field]="recordForm.reference"
+                  errorId="recordForm-reference-errors" /></mat-error
+            ></mat-form-field>
+          </div>
+          <div>
+            <mat-form-field appearance="outline"
+              ><mat-label>حالة المعاملة</mat-label
+              ><mat-select [formField]="recordForm.status" id="recordForm-status">
+                @for (
+                  s of [
+                    { id: 'new', label: 'جديدة' },
+                    { id: 'review', label: 'قيد المراجعة' },
+                    { id: 'approved', label: 'معتمدة' },
+                    { id: 'returned', label: 'معادة للاستكمال' },
+                  ];
+                  track s.id
+                ) {
+                  <mat-option [value]="s.id">{{ s.label }}</mat-option>
+                }</mat-select
+              ><mat-error
+                ><app-field-errors
+                  [field]="recordForm.status"
+                  errorId="recordForm-status-errors" /></mat-error
+            ></mat-form-field>
+          </div>
+          <div class="span-2">
+            <mat-form-field appearance="outline"
+              ><mat-label>عنوان المعاملة</mat-label
+              ><input
+                matInput
+                id="recordForm-title"
+                [formField]="recordForm.title"
+                aria-describedby="recordForm-title-errors"
+                autocomplete="off" /><mat-error
+                ><app-field-errors
+                  [field]="recordForm.title"
+                  errorId="recordForm-title-errors" /></mat-error
+            ></mat-form-field>
+          </div>
+          <div>
+            <mat-form-field appearance="outline"
+              ><mat-label>مقدّم الطلب</mat-label
+              ><input
+                matInput
+                id="recordForm-applicant"
+                [formField]="recordForm.applicant"
+                aria-describedby="recordForm-applicant-errors"
+                autocomplete="name" /><mat-error
+                ><app-field-errors
+                  [field]="recordForm.applicant"
+                  errorId="recordForm-applicant-errors" /></mat-error
+            ></mat-form-field>
+          </div>
+          <div>
+            <mat-form-field appearance="outline"
+              ><mat-label>بريد التواصل</mat-label
+              ><input
+                matInput
+                id="recordForm-email"
+                [formField]="recordForm.email"
+                aria-describedby="recordForm-email-errors"
+                type="email"
+                autocomplete="email"
+                dir="ltr" /><mat-error
+                ><app-field-errors
+                  [field]="recordForm.email"
+                  errorId="recordForm-email-errors" /></mat-error
+            ></mat-form-field>
+          </div>
+        </fieldset>
+      </section>
+      <section class="panel form-section">
+        <h2>التوجيه والمتابعة</h2>
+        <p>اختر الجهة من البحث، وحدّد الأقسام المعنية ومستوى الأولوية.</p>
+        <fieldset [disabled]="recordForm().submitting()" class="form-grid">
+          <legend class="sr-only">التوجيه والمتابعة</legend>
+          <div class="field">
+            <label for="editor-agency">الجهة المسؤولة <span class="required-mark">*</span></label
+            ><app-agency
+              [formField]="recordForm.agency"
+              controlId="editor-agency"
+              describedBy="editor-agency-errors"
+            /><app-field-errors [field]="recordForm.agency" errorId="editor-agency-errors" />
+          </div>
+          <div>
+            <mat-form-field appearance="outline"
+              ><mat-label>تاريخ الاستحقاق</mat-label
+              ><input
+                matInput
+                id="recordForm-dueDate"
+                [formField]="recordForm.dueDate"
+                aria-describedby="recordForm-dueDate-errors"
+                type="date" /><mat-error
+                ><app-field-errors
+                  [field]="recordForm.dueDate"
+                  errorId="recordForm-dueDate-errors" /></mat-error
+            ></mat-form-field>
+          </div>
+          <div class="span-2 field">
+            <label>الأولوية</label><app-priority [formField]="recordForm.priority" />
+          </div>
+          <div class="span-2 field">
+            <label>الأقسام المعنية <span class="required-mark">*</span></label
+            ><app-departments [formField]="recordForm.departments" /><app-field-errors
+              [field]="recordForm.departments"
+            />
+          </div>
+          <div class="span-2">
+            <mat-checkbox [formField]="recordForm.confidential">مراسلة سرية</mat-checkbox>
+            <p class="field-hint">
+              إشارة تصنيف في هذا النموذج؛ حماية البيانات الفعلية تُطبّق على الخادم.
+            </p>
+          </div>
+        </fieldset>
+      </section>
+      <section class="panel form-section">
+        <h2>معلومات إضافية</h2>
+        <div class="field">
+          <mat-form-field appearance="outline"
+            ><mat-label>ملاحظات المعاملة</mat-label
+            ><textarea
+              matInput
+              id="recordForm-notes"
+              [formField]="recordForm.notes"
+              aria-describedby="recordForm-notes-errors"
+              rows="4"
+              placeholder="أضف ما يساعد القسم المعني على متابعة الطلب…"
+            ></textarea
+            ><mat-error
+              ><app-field-errors
+                [field]="recordForm.notes"
+                errorId="recordForm-notes-errors" /></mat-error
+          ></mat-form-field>
+        </div>
+        <p class="field-hint text-end">{{ model().notes.length }} / 1000</p>
+      </section>
+      <div class="form-actions">
+        <a
+          matButton="outlined"
+          routerLink="/transactions"
+          [attr.aria-disabled]="recordForm().submitting()"
+          >إلغاء والعودة</a
+        ><button matButton="filled" type="submit" [disabled]="recordForm().submitting()">
+          @if (recordForm().submitting()) {
+            <span class="spinner"></span>جارٍ الحفظ…
+          } @else {
+            <app-icon name="check" />{{ id ? 'حفظ التعديلات' : 'إضافة المعاملة' }}
+          }
+        </button>
+      </div>
+    </div>
+    <aside class="editor-aside">
+      <section class="form-help">
+        <app-icon name="shield" />
+        <h2>طلب مكتمل، متابعة أسرع</h2>
+        <p>
+          الحقول ذات النجمة مطلوبة. نتأكد من البيانات قبل الإرسال، وتبقى القيم محفوظة في النموذج إذا
+          تعذّر الحفظ.
+        </p>
+        <ol>
+          <li><strong>عرّف المعاملة</strong><span>رقم مرجعي فريد وعنوان واضح.</span></li>
+          <li><strong>وجّهها للجهة</strong><span>جهة مسؤولة وأقسام مشاركة.</span></li>
+          <li><strong>راجع واحفظ</strong><span>تظهر المعاملة مباشرة في السجل.</span></li>
+        </ol>
+        <p class="field-hint">
+          للتجربة: استخدم <code>DW-2026-1064</code> لرؤية خطأ تكرار الرقم على الحقل.
+        </p>
+      </section>
+    </aside>
+  </form>
+}

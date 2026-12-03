@@ -1,0 +1,127 @@
+<section class="page-heading">
+  <div>
+    <h1>إعدادات الجهة</h1>
+    <p>هوية واحدة تظهر باتساق في كل صفحات العمل والنوافذ.</p>
+  </div>
+  <span class="library-pill">{{ library.name }}</span>
+</section>
+<div class="settings-layout">
+  <div>
+    <section class="panel form-section">
+      <h2>الهوية والمظهر</h2>
+      <p>هذه إعدادات محلية تحاكي ألوان الجهة القادمة من Backend. تُطبَّق فورًا بدون إعادة بناء.</p>
+      <div class="theme-options">
+        @for (option of themes; track option.id) {
+          <button
+            type="button"
+            class="theme-option"
+            [class.active]="theme.theme() === option.id"
+            [attr.aria-pressed]="theme.theme() === option.id"
+            (click)="setTheme(option.id)"
+          >
+            <span [style.background]="option.color"></span><strong>{{ option.label }}</strong
+            ><code>{{ option.color }}</code>
+            @if (theme.theme() === option.id) {
+              <app-icon name="check" />
+            }
+          </button>
+        }
+      </div>
+      <div class="setting-row">
+        <div>
+          <strong>الوضع الداكن</strong>
+          <p>ألوان أسطح ونصوص وحالات مهيأة للقراءة.</p>
+        </div>
+        <mat-slide-toggle
+          aria-label="الوضع الداكن"
+          [checked]="theme.dark()"
+          (change)="theme.dark.set($event.checked)"
+        />
+      </div>
+      <button matButton="outlined" type="button" (click)="previewDialog()">
+        اختبار الهوية داخل Dialog
+      </button>
+    </section>
+    <form class="panel form-section" novalidate (submit)="save($event)">
+      <h2>معلومات الجهة</h2>
+      <p>مثال إضافي على حفظ نموذج مبني على Signal Forms.</p>
+      <mat-form-field appearance="outline"
+        ><mat-label>اسم الجهة</mat-label
+        ><input
+          matInput
+          id="settingsForm-name"
+          [formField]="settingsForm.name"
+          aria-describedby="settingsForm-name-errors" /><mat-error
+          ><app-field-errors
+            [field]="settingsForm.name"
+            errorId="settingsForm-name-errors" /></mat-error
+      ></mat-form-field>
+      <div class="setting-row">
+        <div>
+          <strong>إشعارات المتابعة</strong>
+          <p>تفضيل تجريبي محفوظ محليًا؛ لا تُرسل رسائل.</p>
+        </div>
+        <mat-slide-toggle aria-label="إشعارات المتابعة" [formField]="settingsForm.notifications" />
+      </div>
+      <button
+        matButton="filled"
+        type="submit"
+        [disabled]="!auth.isAdmin() || settingsForm().submitting()"
+      >
+        {{ settingsForm().submitting() ? 'جارٍ الحفظ…' : 'حفظ إعدادات الجهة' }}
+      </button>
+      @if (!auth.isAdmin()) {
+        <p class="field-hint">تعديل إعدادات الجهة يتطلب حساب المسؤول. تغيير المظهر متاح للتجربة.</p>
+      }
+    </form>
+  </div>
+  <aside>
+    <section class="panel form-section">
+      <h2>محاكاة حالات الخدمة</h2>
+      <p>استخدمها لفحص سلوك الواجهة عند الفشل. يتعطل الطلب التالي مرة واحدة فقط.</p>
+      <div class="setting-row vertical">
+        <strong>فشل القراءة القادمة</strong
+        ><button
+          matButton="outlined"
+          type="button"
+          (click)="api.failNextRead.set(!api.failNextRead())"
+        >
+          {{ api.failNextRead() ? 'مفعّل · إلغاء المحاكاة' : 'تفعيل فشل التحميل' }}</button
+        ><span class="field-hint">بعد التفعيل افتح سجل المعاملات أو اضغط تحديث.</span>
+      </div>
+      <div class="setting-row vertical">
+        <strong>فشل الكتابة القادمة</strong
+        ><button
+          matButton="outlined"
+          type="button"
+          (click)="api.failNextWrite.set(!api.failNextWrite())"
+        >
+          {{ api.failNextWrite() ? 'مفعّل · إلغاء المحاكاة' : 'تفعيل فشل الحفظ / الحذف' }}</button
+        ><span class="field-hint">اختبر بقاء القيم وإمكانية إعادة المحاولة.</span>
+      </div>
+      <label class="field"
+        >زمن الاستجابة التجريبي<select
+          aria-label="زمن استجابة الخدمة"
+          [value]="api.latency()"
+          (change)="api.latency.set(+$any($event.target).value)"
+        >
+          <option value="450">450 مللي ثانية</option>
+          <option value="1500">1.5 ثانية</option>
+          <option value="3000">3 ثوانٍ</option>
+        </select></label
+      >
+    </section>
+    <section class="panel form-section danger-zone">
+      <h2>إعادة بيئة التجربة</h2>
+      <p>استعد مجموعة البيانات الأصلية بعد تجارب الإضافة والتعديل والحذف.</p>
+      <button
+        matButton="outlined"
+        type="button"
+        [disabled]="!auth.isAdmin() || resetting()"
+        (click)="reset()"
+      >
+        {{ resetting() ? 'جارٍ الإعادة…' : 'إعادة البيانات التجريبية' }}
+      </button>
+    </section>
+  </aside>
+</div>

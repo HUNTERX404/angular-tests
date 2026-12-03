@@ -1,0 +1,134 @@
+<section class="page-heading">
+  <div>
+    <h1>نظرة عامة</h1>
+    <p>أهلًا {{ auth.user()?.name }}، إليك صورة العمل في جهتك.</p>
+  </div>
+  <a matButton="filled" routerLink="/transactions/new"><app-icon name="plus" />معاملة جديدة</a>
+</section>
+<div class="summary-strip">
+  <div>
+    <span class="summary-icon"><app-icon name="file" /></span
+    ><span
+      >إجمالي المعاملات<strong>{{ api.stats().total }}</strong></span
+    ><small>في سجل الجهة</small>
+  </div>
+  <div>
+    <span class="summary-icon amber"><app-icon name="clock" /></span
+    ><span
+      >قيد المراجعة<strong>{{ api.stats().review }}</strong></span
+    ><small>بانتظار الإجراء</small>
+  </div>
+  <div>
+    <span class="summary-icon green"><app-icon name="check" /></span
+    ><span
+      >معاملات معتمدة<strong>{{ api.stats().approved }}</strong></span
+    ><small>اكتملت إجراءاتها</small>
+  </div>
+  <div>
+    <span class="summary-icon rose"><app-icon name="alert" /></span
+    ><span
+      >معاملات عاجلة<strong>{{ api.stats().urgent }}</strong></span
+    ><small>تحتاج أولوية المتابعة</small>
+  </div>
+</div>
+<div class="overview-grid">
+  <section class="panel trend-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>حركة المعاملات</h2>
+        <p>آخر 7 أيام في مجموعة البيانات التجريبية</p>
+      </div>
+      <div class="chart-legend">
+        <span><i></i>الواردة</span><span><i class="secondary"></i>المعتمدة</span>
+      </div>
+    </div>
+    <div
+      class="chart"
+      role="img"
+      aria-label="مقارنة الوارد والمعتمد من 27 تشرين الثاني إلى 3 كانون الأول 2026"
+    >
+      @for (day of week(); track day.day) {
+        <div class="chart-column">
+          <div
+            class="bar-group"
+            [attr.title]="day.day + ': ' + day.total + ' واردة، ' + day.approved + ' معتمدة'"
+          >
+            <span class="bar" [style.height.%]="day.total * 22 + 3"
+              ><b>{{ day.total }}</b></span
+            ><span class="bar secondary" [style.height.%]="day.approved * 22 + 3"
+              ><b>{{ day.approved }}</b></span
+            >
+          </div>
+          <span>{{ day.day }}</span>
+        </div>
+      }
+    </div>
+  </section>
+  <section class="panel urgent-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>تحتاج انتباهك</h2>
+        <p>أولوية اليوم تبدأ من هنا</p>
+      </div>
+      <span class="count-tag">{{ api.stats().urgent }}</span>
+    </div>
+    @for (row of urgent(); track row.id) {
+      <button type="button" class="attention-row" (click)="dialogs.details(row)">
+        <span class="priority-marker" [attr.data-priority]="row.priority"></span
+        ><span
+          ><strong>{{ row.title }}</strong
+          ><small>{{ row.reference }} · {{ row.agency }}</small></span
+        ><app-icon name="chevron" />
+      </button>
+    } @empty {
+      <p class="empty-small">لا توجد معاملات عاجلة. كل شيء تحت المتابعة.</p>
+    }
+    <a class="panel-link" routerLink="/transactions" [queryParams]="{ status: 'review' }"
+      >عرض معاملات المراجعة</a
+    >
+  </section>
+</div>
+<section class="panel recent-panel">
+  <div class="panel-heading">
+    <div>
+      <h2>أحدث المعاملات</h2>
+      <p>آخر ما وصل إلى سجل الجهة</p>
+    </div>
+    <a matButton="text" routerLink="/transactions">عرض السجل كاملًا</a>
+  </div>
+  <app-record-table
+    [rows]="latest()"
+    [compact]="true"
+    [showSelection]="false"
+    (details)="dialogs.details($event)"
+  />
+</section>
+<section class="dashboard-bottom">
+  <div class="recent-activity">
+    <h2>آخر النشاطات</h2>
+    @for (event of api.events().slice(0, 3); track event.id) {
+      <div class="activity-preview">
+        <span class="activity-icon"><app-icon name="activity" /></span>
+        <div>
+          <strong>{{ event.action }}</strong>
+          <p>
+            {{ event.actor }} · <span class="mono">{{ event.subject }}</span>
+          </p>
+        </div>
+        <time>{{ event.at | date: 'MM/dd HH:mm' }}</time>
+      </div>
+    }
+    <a class="text-link" routerLink="/activity">فتح سجل النشاط</a>
+  </div>
+  <div class="learning-prompt">
+    <app-icon name="code" />
+    <h2>من الواجهة إلى الكود</h2>
+    <p>
+      جرّب Signal Forms وافهم كيف تُبنى هذه النسخة بـ{{ library.name }}، ثم قارنها بالنسخة الأخرى.
+    </p>
+    <div class="button-row">
+      <a matButton="outlined" routerLink="/lab">فتح المختبر</a
+      ><a class="text-link" routerLink="/guide">قراءة الدليل</a>
+    </div>
+  </div>
+</section>

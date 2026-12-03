@@ -1,0 +1,112 @@
+<main id="main" class="login-page">
+  <section class="login-story">
+    <a class="brand" routerLink="/login"
+      ><span class="brand-symbol"><app-icon name="building" /></span><strong>ديوان.</strong></a
+    >
+    <div class="login-story-body">
+      <h1>كل معاملة،<br />في مسارها الصحيح.</h1>
+      <p>مساحة موحّدة لاستقبال المعاملات، متابعة إجراءاتها، والوصول إلى القرار بثقة.</p>
+      <div class="login-dossier">
+        <div>
+          <span class="mono">DW-2026-1064</span
+          ><span class="status" data-status="approved">معتمدة</span>
+        </div>
+        <h3>طلب اعتماد خطة عمل</h3>
+        <p>وزارة الإدارة المحلية · مديرية الخدمات</p>
+        <div class="dossier-steps">
+          <span><app-icon name="check" />استلام</span><span><app-icon name="check" />تدقيق</span
+          ><span><app-icon name="check" />اعتماد</span>
+        </div>
+      </div>
+    </div>
+    <p class="login-footnote">نسختان. سيناريو واحد. مقارنة يمكن تجربتها.</p>
+  </section>
+  <section class="login-form-area">
+    <div class="login-form-wrap">
+      <span class="library-pill">{{ library.name }} <span>Angular 22</span></span>
+      <h2>أهلًا بعودتك</h2>
+      <p class="muted">سجّل دخولك إلى مساحة معاملات الجهة.</p>
+      <form novalidate (submit)="onSubmit($event)" class="login-form">
+        <mat-form-field appearance="outline"
+          ><mat-label>البريد الإلكتروني</mat-label
+          ><input
+            matInput
+            id="loginForm-email"
+            [formField]="loginForm.email"
+            aria-describedby="loginForm-email-errors"
+            type="email"
+            autocomplete="username"
+            dir="ltr" /><mat-error
+            ><app-field-errors
+              [field]="loginForm.email"
+              errorId="loginForm-email-errors" /></mat-error
+        ></mat-form-field>
+        <mat-form-field appearance="outline"
+          ><mat-label>كلمة المرور</mat-label
+          ><input
+            matInput
+            id="loginForm-password"
+            [formField]="loginForm.password"
+            aria-describedby="loginForm-password-errors"
+            [type]="showPassword() ? 'text' : 'password'"
+            autocomplete="current-password"
+            dir="ltr" /><mat-error
+            ><app-field-errors
+              [field]="loginForm.password"
+              errorId="loginForm-password-errors" /></mat-error
+        ></mat-form-field>
+        <button
+          matButton="text"
+          type="button"
+          class="password-toggle"
+          (click)="showPassword.set(!showPassword())"
+        >
+          <app-icon name="eye" />{{ showPassword() ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور' }}
+        </button>
+        @if (error()) {
+          <div class="inline-error" role="alert"><app-icon name="alert" />{{ error() }}</div>
+        }
+        <button
+          matButton="filled"
+          type="submit"
+          class="full-width"
+          [disabled]="loginForm().submitting()"
+        >
+          @if (loginForm().submitting()) {
+            <span class="spinner"></span>جارٍ تسجيل الدخول…
+          } @else {
+            دخول إلى لوحة التحكم
+          }
+        </button>
+      </form>
+      <div class="demo-accounts">
+        <h3>جرّب أحد الدورين</h3>
+        <div>
+          <button
+            matButton="outlined"
+            type="button"
+            [disabled]="loginForm().submitting()"
+            (click)="useAccount('admin')"
+          >
+            <app-icon name="shield" />حساب المسؤول</button
+          ><button
+            matButton="outlined"
+            type="button"
+            [disabled]="loginForm().submitting()"
+            (click)="useAccount('staff')"
+          >
+            حساب الموظف
+          </button>
+        </div>
+        <p>
+          كلمة المرور: <code dir="ltr">Diwan2026!</code><br />الموظف يضيف ويعدّل؛ الحذف والإعادة
+          للمسؤول.
+        </p>
+      </div>
+      <p class="demo-note">
+        <app-icon name="lock" />دخول تجريبي داخل المتصفح؛ لا يُرسل بريدك أو كلمة المرور إلى خادم.
+      </p>
+      <a class="text-link" routerLink="/guide">استكشف دليل المكتبة والمقارنة بدون تسجيل دخول</a>
+    </div>
+  </section>
+</main>

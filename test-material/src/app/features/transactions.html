@@ -1,0 +1,181 @@
+<section class="page-heading">
+  <div>
+    <h1>سجل المعاملات</h1>
+    <p>استقبل، نظّم، وتابع مسار كل معاملة من مكان واحد.</p>
+  </div>
+  <div class="button-row">
+    <button matButton="outlined" type="button" (click)="exportCsv()">
+      <app-icon name="download" />تصدير CSV</button
+    ><a matButton="filled" routerLink="/transactions/new"><app-icon name="plus" />معاملة جديدة</a>
+  </div>
+</section>
+<div class="record-tabs" aria-label="تصفية حسب الحالة">
+  @for (
+    tab of [
+      { id: '', label: 'كل المعاملات' },
+      { id: 'new', label: 'جديدة' },
+      { id: 'review', label: 'قيد المراجعة' },
+      { id: 'approved', label: 'معتمدة' },
+      { id: 'returned', label: 'معادة' },
+    ];
+    track tab.id
+  ) {
+    <button
+      type="button"
+      [class.active]="filters().status === tab.id"
+      [attr.aria-pressed]="filters().status === tab.id"
+      (click)="setStatus(tab.id)"
+    >
+      {{ tab.label }}
+      @if (!tab.id) {
+        <span>{{ api.records().length }}</span>
+      }
+    </button>
+  }
+</div>
+<section class="panel records-panel">
+  <div class="filter-toolbar">
+    <div class="search-field">
+      <app-icon name="search" /><input
+        matInput
+        aria-label="البحث في المعاملات"
+        placeholder="ابحث برقم المعاملة، العنوان أو مقدّم الطلب…"
+        [formField]="filterForm.search"
+      />
+    </div>
+    <label class="filter-select"
+      ><span class="sr-only">الجهة</span
+      ><select
+        [value]="filters().agency"
+        aria-label="تصفية حسب الجهة"
+        (change)="setAgency($any($event.target).value)"
+      >
+        <option value="">كل الجهات</option>
+        @for (agency of agencies; track agency) {
+          <option [value]="agency">{{ agency }}</option>
+        }</select
+      ><app-icon name="down"
+    /></label>
+    @if (hasFilters()) {
+      <button matButton="text" type="button" (click)="clear()">مسح الفلاتر</button>
+    }
+    <button matButton="text" type="button" aria-label="تحديث المعاملات" (click)="result.reload()">
+      <app-icon name="refresh" />
+    </button>
+  </div>
+  @if (selected().length) {
+    <div class="selection-bar" role="status">
+      <span
+        >تم تحديد <strong>{{ selected().length }}</strong> معاملات عبر الصفحات</span
+      >
+      <div class="button-row">
+        <button matButton="text" type="button" (click)="selected.set([])">إلغاء التحديد</button
+        ><button matButton="outlined" type="button" (click)="exportCsv()">تصدير المحدد</button>
+        @if (auth.isAdmin()) {
+          <button
+            matButton="text"
+            type="button"
+            class="text-danger"
+            [disabled]="busy()"
+            (click)="remove()"
+          >
+            حذف المحدد
+          </button>
+        }
+      </div>
+    </div>
+  }
+  @if (result.isLoading()) {
+    <div class="table-loading" aria-label="جارٍ تحميل المعاملات" role="status">
+      <span class="spinner"></span>جارٍ جلب المعاملات…
+      <div class="skeleton-lines">
+        @for (i of [1, 2, 3, 4, 5]; track i) {
+          <span></span>
+        }
+      </div>
+    </div>
+  } @else if (result.error()) {
+    <div class="empty-state" role="alert">
+      <app-icon name="alert" />
+      <h2>تعذّر تحميل السجل</h2>
+      <p>لم نفقد بياناتك. أعد المحاولة للاتصال بالخدمة التجريبية.</p>
+      <button matButton="filled" type="button" (click)="result.reload()">إعادة المحاولة</button>
+    </div>
+  } @else if (!rows().length) {
+    <div class="empty-state">
+      <app-icon name="search" />
+      <h2>{{ hasFilters() ? 'لا توجد نتائج مطابقة' : 'السجل جاهز لأول معاملة' }}</h2>
+      <p>
+        {{
+          hasFilters()
+            ? 'جرّب كلمات أقل أو غيّر الجهة والحالة.'
+            : 'ابدأ بإضافة معاملة جديدة إلى مساحة الجهة.'
+        }}
+      </p>
+      @if (hasFilters()) {
+        <button matButton="outlined" (click)="clear()">مسح الفلاتر</button>
+      } @else {
+        <a matButton="filled" routerLink="/transactions/new">إضافة معاملة</a>
+      }
+    </div>
+  } @else {
+    <app-record-table
+      [rows]="rows()"
+      [selected]="selected()"
+      [sort]="query().sort"
+      [direction]="query().direction"
+      [canDelete]="auth.isAdmin()"
+      [busy]="busy()"
+      (toggle)="toggle($event)"
+      (selectPage)="selectPage()"
+      (sortChange)="sort($event)"
+      (details)="details($event)"
+      (remove)="remove($event)"
+    />
+  }
+  <div class="pagination">
+    <span
+      >{{ total() }} نتيجة<span class="pagination-range">
+        · الصفحة {{ query().page + 1 }} من {{ pages() }}</span
+      ></span
+    >
+    <div>
+      <label
+        >صفوف لكل صفحة
+        <select
+          aria-label="عدد الصفوف في الصفحة"
+          [value]="query().size"
+          (change)="size(+$any($event.target).value)"
+        >
+          <option value="8">8</option>
+          <option value="16">16</option>
+          <option value="32">32</option>
+        </select></label
+      ><button
+        matButton="outlined"
+        type="button"
+        aria-label="الصفحة السابقة"
+        [disabled]="query().page === 0 || result.isLoading()"
+        (click)="page(-1)"
+      >
+        <app-icon name="chevron" /></button
+      ><button
+        matButton="outlined"
+        type="button"
+        aria-label="الصفحة التالية"
+        [disabled]="query().page + 1 >= pages() || result.isLoading()"
+        (click)="page(1)"
+      >
+        <app-icon class="flip" name="chevron" />
+      </button>
+    </div>
+  </div>
+</section>
+<p class="page-hint">
+  <app-icon name="shield" />{{
+    auth.isAdmin()
+      ? 'أنت مسؤول: يمكنك الإضافة والتعديل والحذف.'
+      : 'أنت موظف: يمكنك الإضافة والتعديل. الحذف متاح للمسؤول.'
+  }}
+  البحث والتصفية والصفحات تُنفّذ عبر خدمة بيانات تجريبية غير متزامنة.
+</p>
