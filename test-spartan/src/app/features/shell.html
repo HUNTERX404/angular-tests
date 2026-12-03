@@ -1,0 +1,99 @@
+<div class="workspace" [class.nav-open]="menuOpen()">
+  @if (menuOpen()) {
+    <button
+      class="nav-scrim"
+      type="button"
+      aria-label="إغلاق التنقل"
+      (click)="menuOpen.set(false)"
+    ></button>
+  }
+  <aside class="sidebar" aria-label="التنقل الرئيسي">
+    <a class="brand" routerLink="/dashboard"
+      ><span class="brand-symbol"><app-icon name="building" /></span
+      ><span
+        ><strong>ديوان<span class="brand-dot">.</span></strong
+        ><small>إدارة المعاملات الحكومية</small></span
+      ></a
+    >
+    <div class="workspace-picker">
+      <span class="agency-monogram">إ م</span
+      ><span
+        >{{ theme.organization().name }}<small>بيئة تجريبية · {{ library.name }}</small></span
+      ><app-icon name="down" />
+    </div>
+    <nav>
+      @for (link of links; track link.path) {
+        <a [routerLink]="link.path" routerLinkActive="active" (click)="menuOpen.set(false)"
+          ><app-icon [name]="link.icon" />{{ link.label }}</a
+        >
+      }
+    </nav>
+    <div class="sidebar-learning">
+      <p>مساحة المطوّر</p>
+      <a routerLink="/guide"><app-icon name="book" />الدليل والمقارنة</a
+      ><a routerLink="/lab"
+        ><app-icon name="code" />مختبر Signal Forms<span class="mini-tag">حيّ</span></a
+      >
+    </div>
+    <div class="sidebar-bottom">
+      <span class="library-mark">{{ library.short }}</span>
+      <p>{{ library.name }}<small>Angular 22 · Zoneless</small></p>
+      <span class="version">v1.0</span>
+    </div>
+  </aside>
+  <div class="workspace-body">
+    <header class="topbar">
+      <div class="topbar-context">
+        <button
+          hlmBtn
+          variant="ghost"
+          class="mobile-nav-toggle"
+          type="button"
+          [attr.aria-expanded]="menuOpen()"
+          aria-label="فتح قائمة التنقل"
+          (click)="menuOpen.set(!menuOpen())"
+        >
+          <app-icon name="menu" /></button
+        ><span>مساحة العمل</span><span class="divider-slash">/</span
+        ><strong>بوابة المعاملات</strong>
+      </div>
+      <div class="topbar-actions">
+        <a hlmBtn variant="ghost" routerLink="/guide" class="header-guide"
+          ><app-icon name="book" />كيف بُنيت؟</a
+        ><button
+          hlmBtn
+          variant="ghost"
+          type="button"
+          [attr.aria-label]="theme.dark() ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن'"
+          (click)="theme.dark.set(!theme.dark())"
+        >
+          <app-icon name="sun" /></button
+        ><button hlmBtn variant="ghost" [hlmDropdownMenuTrigger]="userMenu" class="user-button">
+          <span class="avatar">{{ auth.user()?.name?.slice(0, 1) }}</span
+          ><span class="user-name"
+            >{{ auth.user()?.name
+            }}<small>{{ auth.isAdmin() ? 'مسؤول النظام' : 'موظف معاملات' }}</small></span
+          ><app-icon name="down" /></button
+        ><ng-template #userMenu
+          ><div hlmDropdownMenu>
+            <a hlmDropdownMenuItem routerLink="/settings">إعدادات الجهة</a
+            ><a hlmDropdownMenuItem routerLink="/guide">دليل المطور</a
+            ><button hlmDropdownMenuItem (click)="auth.logout()">تسجيل الخروج</button>
+          </div></ng-template
+        >
+      </div>
+    </header>
+    @if (!storage.available()) {
+      <div class="storage-warning" role="status">
+        التخزين المحلي غير متاح؛ التغييرات محفوظة لهذه الجلسة فقط.
+      </div>
+    }
+    <main id="main" class="main-content" tabindex="-1"><router-outlet /></main>
+    <footer class="app-footer">
+      <span>ديوان · بيانات توضيحية، جميع الأسماء تجريبية</span
+      ><a routerLink="/guide" [queryParams]="{ section: 'architecture' }"
+        >{{ library.name }} · اكتشف البنية</a
+      >
+    </footer>
+  </div>
+</div>

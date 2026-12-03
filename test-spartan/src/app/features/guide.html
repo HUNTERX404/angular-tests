@@ -1,0 +1,162 @@
+<div class="docs-page">
+  <header class="docs-topbar">
+    <a class="brand compact-brand" routerLink="/dashboard"
+      ><span class="brand-symbol"><app-icon name="building" /></span><strong>ديوان.</strong></a
+    ><span class="docs-label">دليل التنفيذ</span
+    ><span class="library-pill">{{ library.name }}</span>
+    <nav>
+      <a hlmBtn variant="ghost" [href]="otherUrl" target="_blank" rel="noopener"
+        >نسخة {{ library.otherName }}</a
+      ><a hlmBtn variant="outline" routerLink="/dashboard">فتح لوحة التحكم</a>
+    </nav>
+  </header>
+  <div class="docs-layout">
+    <aside class="docs-sidebar">
+      <button
+        hlmBtn
+        variant="outline"
+        type="button"
+        class="docs-nav-toggle"
+        [attr.aria-expanded]="navOpen()"
+        (click)="navOpen.set(!navOpen())"
+      >
+        <app-icon name="menu" />موضوعات الدليل
+      </button>
+      <div class="docs-nav-content" [class.expanded]="navOpen()">
+        <p class="docs-nav-title">من التجربة إلى القرار</p>
+        @for (section of sections; track section.id) {
+          <button
+            type="button"
+            [class.active]="current().id === section.id"
+            [attr.aria-current]="current().id === section.id ? 'page' : null"
+            (click)="select(section.id)"
+          >
+            <app-icon [name]="section.icon" />{{ section.title }}
+          </button>
+        }
+        <a class="docs-lab-link" routerLink="/lab"
+          ><app-icon name="code" />مختبر Signal Forms<small>شاهد القيم والحالات مباشرة</small></a
+        >
+      </div>
+    </aside>
+    <main id="main" class="docs-main">
+      <div class="docs-search search-field">
+        <app-icon name="search" /><input
+          hlmInput
+          aria-label="البحث في الدليل"
+          [formField]="searchForm.search"
+          placeholder="ابحث عن مكوّن، Signal Forms، الثيم أو الترقية…"
+        />
+      </div>
+      @if (model().search.trim()) {
+        <section class="search-results">
+          <h1>نتائج البحث</h1>
+          @for (section of matches(); track section.id) {
+            <button type="button" (click)="select(section.id)">
+              <h2>{{ section.title }}</h2>
+              <p>{{ section.intro }}</p>
+            </button>
+          } @empty {
+            <p>لم نجد نتيجة. جرّب «نموذج»، «جدول»، أو «ثيم».</p>
+          }
+        </section>
+      } @else {
+        <article class="guide-article">
+          <div class="article-heading">
+            <span class="reading-mark"><app-icon [name]="current().icon" /></span>
+            <h1>{{ current().title }}</h1>
+            <p class="article-intro">{{ current().intro }}</p>
+          </div>
+          @if (current().callout) {
+            <div class="guide-callout">
+              <app-icon name="shield" />
+              <p>{{ current().callout }}</p>
+            </div>
+          }
+          @for (block of current().blocks; track $index) {
+            <section class="guide-block">
+              <h2>{{ block.heading }}</h2>
+              @for (paragraph of block.paragraphs ?? []; track $index) {
+                <p>{{ paragraph }}</p>
+              }
+              @if (block.list) {
+                <ul>
+                  @for (item of block.list; track $index) {
+                    <li>{{ item }}</li>
+                  }
+                </ul>
+              }
+              @if (block.code) {
+                <div class="code-panel">
+                  <header>
+                    <span>{{ block.file || 'مثال' }}</span
+                    ><button hlmBtn variant="ghost" type="button" (click)="copy(block.code)">
+                      <app-icon name="copy" />نسخ
+                    </button>
+                  </header>
+                  <pre dir="ltr"><code>{{ block.code }}</code></pre>
+                </div>
+              }
+              @if (block.link) {
+                <a class="text-link" [routerLink]="block.link">{{
+                  block.linkLabel || 'جرّب المثال'
+                }}</a>
+              }
+            </section>
+          }
+          @if (current().id === 'comparison') {
+            <div class="comparison-scroll">
+              <table class="comparison-table">
+                <caption>
+                  نفس السيناريو، مسؤوليات مختلفة
+                </caption>
+                <thead>
+                  <tr>
+                    <th>المحور</th>
+                    <th>Angular Material</th>
+                    <th>Spartan UI</th>
+                    <th>ما نختبره هنا</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of comparison; track row.topic) {
+                    <tr>
+                      <th>{{ row.topic }}</th>
+                      <td>{{ row.material }}</td>
+                      <td>{{ row.spartan }}</td>
+                      <td>{{ row.evidence }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+          @if (current().id === 'sources') {
+            <ul class="source-list">
+              @for (source of sources; track source.url) {
+                <li>
+                  <a [href]="source.url" target="_blank" rel="noopener"
+                    >{{ source.title }}<app-icon name="chevron"
+                  /></a>
+                  <p>{{ source.note }}</p>
+                </li>
+              }
+            </ul>
+          }
+          <div class="guide-next">
+            <strong>اقرأ، ثم جرّب بنفسك.</strong>
+            <p>الاختبار الحقيقي يربط الشرح بسلوك المكوّن.</p>
+            <div class="button-row">
+              <a hlmBtn routerLink="/lab">مختبر Signal Forms</a
+              ><a hlmBtn variant="outline" routerLink="/transactions">تجربة سجل المعاملات</a>
+            </div>
+          </div>
+        </article>
+      }
+      <footer class="docs-footer">
+        دراسة تطبيقية · 3 كانون الأول 2026 · {{ library.name
+        }}<span>الشرح يميّز المحاكاة عن التكامل الإنتاجي.</span>
+      </footer>
+    </main>
+  </div>
+</div>
