@@ -1,0 +1,23 @@
+.diwan/
+__pycache__/
+*.log
+
+# Dependencies, generated output, and checkout-local caches
+node_modules/
+dist/
+.angular/
+.setup/
+coverage/
+out-tsc/
+tmp/
+.DS_Store
+Thumbs.db
+
+# Local secrets (example environment files may be committed)
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.pfx
+*.p12

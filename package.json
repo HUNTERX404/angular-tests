@@ -1,0 +1,15 @@
+{
+  "name": "diwan-ui-comparison",
+  "private": true,
+  "description": "Two equivalent Angular dashboards: Material and Spartan, with Signal Forms and Arabic guides.",
+  "scripts": {
+    "start": "node scripts/serve-demos.mjs",
+    "build": "node scripts/run-both.mjs build",
+    "test": "node scripts/run-both.mjs test",
+    "dev:material": "npm --prefix test-material start",
+    "dev:spartan": "npm --prefix test-spartan start"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}
